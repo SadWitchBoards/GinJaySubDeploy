@@ -3,11 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Northstar Christmas and New Year Video</title>
+  <title>Video with subtitles</title>
   <style>
-    body { max-width: 800px; margin: 2rem auto; padding: 0 1rem; font-family: sans-serif; }
-    #player { width: 100%; aspect-ratio: 16 / 9; }
-    #subtitles { min-height: 3em; text-align: center; white-space: pre-line; font-size: 1.2rem; }
+    body {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font-family: sans-serif;
+    }
+
+    #player {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+
+    #subtitles {
+      min-height: 3em;
+      text-align: center;
+      white-space: pre-line;
+      font-family: Arial, sans-serif;
+      font-size: 24px;
+    }
   </style>
 </head>
 <body>
@@ -18,23 +34,27 @@
   <script>
     let player;
     let cues = [];
+    let subtitlesLoaded = false;
     const display = document.getElementById("subtitles");
 
     function seconds(timestamp) {
-      return timestamp.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+      return timestamp.replace(",", ".").split(":")
+        .reduce((total, part) => total * 60 + Number(part), 0);
     }
 
-    fetch("subtitles.vtt")
+    fetch("subtitles.srt")
       .then(response => {
         if (!response.ok) throw new Error("Subtitle file not found");
         return response.text();
       })
       .then(text => {
-        const timePattern = /(\d{2}:\d{2}(?::\d{2})?\.\d{3})\s+-->\s+(\d{2}:\d{2}(?::\d{2})?\.\d{3})/;
+        const timePattern = /(\d{2}:\d{2}(?::\d{2})?[.,]\d{3})\s+-->\s+(\d{2}:\d{2}(?::\d{2})?[.,]\d{3})/;
+
         cues = text.replace(/\r\n?/g, "\n").split(/\n\n+/).flatMap(block => {
           const lines = block.split("\n");
           const index = lines.findIndex(line => timePattern.test(line));
           if (index < 0) return [];
+
           const match = lines[index].match(timePattern);
           return [{
             start: seconds(match[1]),
@@ -42,9 +62,13 @@
             text: lines.slice(index + 1).join("\n")
           }];
         });
+
+        subtitlesLoaded = true;
         display.textContent = "";
       })
-      .catch(() => { display.textContent = "Could not load subtitles."; });
+      .catch(() => {
+        display.textContent = "Could not load subtitles.";
+      });
 
     function onYouTubeIframeAPIReady() {
       player = new YT.Player("player", {
@@ -52,11 +76,19 @@
         events: {
           onReady: () => {
             player.getIframe().setAttribute("title", "YouTube video");
+
             setInterval(() => {
+              if (!subtitlesLoaded) return;
+
               const time = player.getCurrentTime();
-              const text = cues.filter(cue => time >= cue.start && time < cue.end)
-                .map(cue => cue.text).join("\n");
-              if (display.textContent !== text) display.textContent = text;
+              const text = cues
+                .filter(cue => time >= cue.start && time < cue.end)
+                .map(cue => cue.text)
+                .join("\n");
+
+              if (display.textContent !== text) {
+                display.textContent = text;
+              }
             }, 100);
           }
         }

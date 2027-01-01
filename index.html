@@ -7,27 +7,18 @@
   <style>
     html {
       min-height: 100%;
-      background: linear-gradient(135deg, #c4b5fd, #fef08a);
+      background: #230d28;
+      color: #fff4da;
       background-attachment: fixed;
     }
 
     body {
       position: relative;
       isolation: isolate;
-      max-width: 800px;
+      max-width: 1200px;
       margin: 2rem auto;
       padding: 0 1rem;
       font-family: sans-serif;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: url("assets/gin-jay-europe-logo.png") center / min(90vw, 900px) auto no-repeat;
-      opacity: 0.14;
-      pointer-events: none;
     }
 
     .corner-logo {
@@ -39,7 +30,7 @@
       filter: drop-shadow(0 2px 6px rgb(0 0 0 / 25%));
     }
 
-    @media (max-width: 1056px) {
+    @media (max-width: 1456px) {
       .corner-logo {
         position: static;
         display: block;
@@ -57,26 +48,83 @@
       }
     }
 
-    #player {
+    .television {
+      position: relative;
       width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 1448 / 1086;
+      container-type: inline-size;
+      background: url("assets/retro-tv.png") center / 100% 100% no-repeat;
+    }
+
+    /* Match the inside edges of the openings in the 1448 × 1086 artwork.
+       Keep both overlays proportional to the same uncropped frame. */
+    .video-screen {
+      position: absolute;
+      left: 13%;
+      top: 17%;
+      width: 74%;
+      height: 49%;
+      overflow: hidden;
+      border-radius: 1cqw;
+      background: #000;
+    }
+
+    #player {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .subtitle-panel {
+      position: absolute;
+      left: 13%;
+      top: 68.3%;
+      width: 74%;
+      height: 11.2%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      padding: 0.4cqw 1.2cqw;
+      overflow: auto;
+      border-radius: 1cqw;
+      scrollbar-width: thin;
+      scrollbar-color: #eeb756 #200b26;
+      color: #fff4da;
+      background: #200b26;
+      text-shadow: 0 1px 3px #000;
+      font-family: Arial, sans-serif;
+      font-size: clamp(10px, 1.65cqw, 22px);
+      line-height: 1.25;
+    }
+
+    .subtitle-panel:focus-visible {
+      outline: 2px solid #fff4da;
+      outline-offset: -2px;
     }
 
     #subtitles {
-      min-height: 3em;
+      /* Auto margins center short cues without hiding the start of long ones.
+         Long cues can be scrolled, including with the keyboard, on small screens. */
+      margin: auto 0;
+      flex-shrink: 0;
       text-align: center;
       white-space: pre-line;
-      font-family: Arial, sans-serif;
-      font-size: 24px;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
 <body>
   <img class="corner-logo" src="assets/gin-jay-europe-logo.png" alt="GinJay Europe" width="1234" height="1234">
   <h1>NORTH STAR GO #NorthStarHouse | Home (not) Alone but with Youuuu 🎄🌟🎁 (Eng Subs)</h1>
-  <div id="player"></div>
-  <p id="subtitles">Loading subtitles…</p>
+  <div class="television">
+    <div class="video-screen">
+      <div id="player"></div>
+    </div>
+    <div class="subtitle-panel" role="region" aria-label="Subtitles (scroll for longer captions)" tabindex="0">
+      <p id="subtitles">Loading subtitles…</p>
+    </div>
+  </div>
 
   <script>
     let player;
@@ -135,6 +183,7 @@
 
               if (display.textContent !== text) {
                 display.textContent = text;
+                display.parentElement.scrollTop = 0;
               }
             }, 100);
           }

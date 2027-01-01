@@ -60,6 +60,46 @@
       background: url("assets/retro-tv.png") center / 100% 100% no-repeat;
     }
 
+    @media (orientation: landscape) and (max-height: 600px) {
+      body {
+        display: grid;
+        grid-template-columns: 1.75rem minmax(0, 1fr);
+        gap: 0.25rem 0.5rem;
+        align-items: center;
+        margin: 0 auto;
+        padding: calc(0.375rem + env(safe-area-inset-top))
+          max(0.5rem, env(safe-area-inset-right))
+          calc(0.375rem + env(safe-area-inset-bottom))
+          max(0.5rem, env(safe-area-inset-left));
+      }
+
+      .corner-logo {
+        position: static;
+        width: 1.75rem;
+        height: auto;
+        margin: 0;
+      }
+
+      h1 {
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        font-size: 0.875rem;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .television {
+        grid-column: 1 / -1;
+        justify-self: center;
+        /* Reserve room for the compact header and safe areas. The 4:3 frame
+           keeps video and captions together, even with browser chrome visible. */
+        width: min(100%, calc((100svh - 3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 4 / 3));
+        width: min(100%, calc((100dvh - 3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 4 / 3));
+      }
+    }
+
     /* Match the inside edges of the openings in the 1448 × 1086 artwork.
        Keep both overlays proportional to the same uncropped frame. */
     .video-screen {

@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Video with subtitles</title>
   <style>
+    html {
+      min-height: 100%;
+      background: linear-gradient(135deg, #c4b5fd, #fef08a);
+      background-attachment: fixed;
+    }
+
     body {
       max-width: 800px;
       margin: 2rem auto;
@@ -14,6 +20,7 @@
 
     #player {
       width: 100%;
+      height: auto;
       aspect-ratio: 16 / 9;
     }
 
@@ -27,7 +34,7 @@
   </style>
 </head>
 <body>
-  <h1>Watch the video</h1>
+  <h1>NORTH STAR GO #NorthStarHouse | Home (not) Alone but with Youuuu 🎄🌟🎁 (Eng Subs)</h1>
   <div id="player"></div>
   <p id="subtitles">Loading subtitles…</p>
 
@@ -72,7 +79,7 @@
 
     function onYouTubeIframeAPIReady() {
       player = new YT.Player("player", {
-        videoId: "Wlf3z7dhZl0&t",
+        videoId: "Wlf3z7dhZl0",
         events: {
           onReady: () => {
             player.getIframe().setAttribute("title", "YouTube video");

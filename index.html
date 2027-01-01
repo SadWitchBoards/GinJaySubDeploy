@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar Christmas and New Year Video</title>
+  <style>
+    body { max-width: 800px; margin: 2rem auto; padding: 0 1rem; font-family: sans-serif; }
+    #player { width: 100%; aspect-ratio: 16 / 9; }
+    #subtitles { min-height: 3em; text-align: center; white-space: pre-line; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>Watch the video</h1>
+  <div id="player"></div>
+  <p id="subtitles">Loading subtitles…</p>
+
+  <script>
+    let player;
+    let cues = [];
+    const display = document.getElementById("subtitles");
+
+    function seconds(timestamp) {
+      return timestamp.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+    }
+
+    fetch("subtitles.vtt")
+      .then(response => {
+        if (!response.ok) throw new Error("Subtitle file not found");
+        return response.text();
+      })
+      .then(text => {
+        const timePattern = /(\d{2}:\d{2}(?::\d{2})?\.\d{3})\s+-->\s+(\d{2}:\d{2}(?::\d{2})?\.\d{3})/;
+        cues = text.replace(/\r\n?/g, "\n").split(/\n\n+/).flatMap(block => {
+          const lines = block.split("\n");
+          const index = lines.findIndex(line => timePattern.test(line));
+          if (index < 0) return [];
+          const match = lines[index].match(timePattern);
+          return [{
+            start: seconds(match[1]),
+            end: seconds(match[2]),
+            text: lines.slice(index + 1).join("\n")
+          }];
+        });
+        display.textContent = "";
+      })
+      .catch(() => { display.textContent = "Could not load subtitles."; });
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("player", {
+        videoId: "Wlf3z7dhZl0&t",
+        events: {
+          onReady: () => {
+            player.getIframe().setAttribute("title", "YouTube video");
+            setInterval(() => {
+              const time = player.getCurrentTime();
+              const text = cues.filter(cue => time >= cue.start && time < cue.end)
+                .map(cue => cue.text).join("\n");
+              if (display.textContent !== text) display.textContent = text;
+            }, 100);
+          }
+        }
+      });
+    }
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
